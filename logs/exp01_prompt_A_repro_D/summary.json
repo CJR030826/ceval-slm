@@ -1,0 +1,88 @@
+{
+  "n_samples": 200,
+  "accuracy": 0.315,
+  "correct": 63,
+  "format_valid_rate": 0.895,
+  "truncation_rate": 0.08,
+  "total_elapsed_s": 119.988,
+  "avg_elapsed_s": 0.5999,
+  "avg_elapsed_ms": 599.9,
+  "total_n_calls": 200,
+  "avg_n_calls": 1.0,
+  "avg_output_tokens": 2.5,
+  "per_subject": {
+    "accountant": {
+      "n": 40,
+      "correct": 13,
+      "format_valid": 39,
+      "accuracy": 0.325,
+      "format_valid_rate": 0.975
+    },
+    "civil_servant": {
+      "n": 40,
+      "correct": 10,
+      "format_valid": 29,
+      "accuracy": 0.25,
+      "format_valid_rate": 0.725
+    },
+    "college_economics": {
+      "n": 40,
+      "correct": 11,
+      "format_valid": 34,
+      "accuracy": 0.275,
+      "format_valid_rate": 0.85
+    },
+    "physician": {
+      "n": 40,
+      "correct": 15,
+      "format_valid": 39,
+      "accuracy": 0.375,
+      "format_valid_rate": 0.975
+    },
+    "urban_and_rural_planner": {
+      "n": 40,
+      "correct": 14,
+      "format_valid": 38,
+      "accuracy": 0.35,
+      "format_valid_rate": 0.95
+    }
+  },
+  "exp_id": "exp01_prompt_A_repro_D",
+  "owner": "D",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "template": "strict_fmt",
+  "template_sha1": "fcdf4330cb8b",
+  "fewshot_k": 0,
+  "generations_per_question": 1,
+  "do_sample": false,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "max_new_tokens": 16,
+  "batch_size": 1,
+  "seed": 42,
+  "limit": null,
+  "subset": "ceval_subset_200.json",
+  "subset_md5": "496fefb60ec2610b6ff15115320b823d",
+  "subset_subjects": [
+    "college_economics",
+    "accountant",
+    "physician",
+    "civil_servant",
+    "urban_and_rural_planner"
+  ],
+  "git_commit": "0ec00bd",
+  "config_path": "C:\\Users\\lenovo\\Documents\\Codex\\2026-11-26\\new-chat\\work\\ceval-slm\\.cache\\prompt_A_repro_D.json",
+  "note": "Member D reproduces A strict_fmt on CPU float32 using the pinned local model revision",
+  "started_at": "2026-11-29T22:15:08+08:00",
+  "finished_at": "2026-11-29T22:17:08+08:00",
+  "wall_clock_s": 120.645,
+  "env": {
+    "python": "3.13.5",
+    "torch": "2.15.0+cpu",
+    "transformers": "4.57.6",
+    "device": "cpu",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "dtype": "float32"
+  }
+}
