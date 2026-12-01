@@ -71,20 +71,19 @@ python --version
 
 ### 3.2 安装依赖
 
-先装 **CPU 版 torch**，避免默认拉到 2.5 GB 的 CUDA 版：
+从最新 `main` 克隆后，在仓库根目录用 PowerShell 创建独立环境。以下命令直接调用虚拟环境的 Python，无需激活脚本。
 
 ```powershell
-pip install torch --index-url https://download.pytorch.org/whl/cpu
-pip install -r requirements.txt
+python -m venv .venv
+$python = '.\.venv\Scripts\python.exe'
+& $python -m pip install torch --index-url https://download.pytorch.org/whl/cpu
+& $python -m pip install -r requirements.txt
 ```
 
-有 NVIDIA 显卡又想要速度的同学，可以把第一行换成自己的 CUDA wheel（`cu121`/`cu124`），
-但**同机对照**时基线必须用同一个环境。
-
-验证：
+以下上手命令使用 CPU 路线。已有可用环境的组员可将 `$python` 指向该环境的解释器，并记录实际版本。基线和个人改进使用同一台电脑、设备、精度、线程设置和依赖版本。
 
 ```powershell
-python -c "import torch, transformers; print(torch.__version__, transformers.__version__)"
+& $python -c "import sys, torch, transformers, huggingface_hub; print(sys.version.split()[0], torch.__version__, transformers.__version__, huggingface_hub.__version__)"
 ```
 
 ### 3.3 git 不在 PATH 时
@@ -106,20 +105,20 @@ $env:Path += ';C:\Program Files\Git\cmd'
 首次提交前还要配置身份（只配一次）：
 
 ```powershell
-git config --global user.name  "你的名字"
-git config --global user.email "你的邮箱"
+git config user.name  "你的名字"
+git config user.email "你的邮箱"
 ```
 
 ### 3.4 模型下载
 
 ```powershell
-# 国内镜像（推荐）
-$env:HF_ENDPOINT = 'https://hf-mirror.com'
-python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwen/Qwen2.5-0.5B-Instruct')"
+$env:HF_ENDPOINT = 'https://huggingface.co'
+$env:HF_HUB_OFFLINE = '0'
+$revision = '7ae557604adf67be50417f59c2c2f167def9a775'
+& $python -c "import sys; from huggingface_hub import snapshot_download; print(snapshot_download('Qwen/Qwen2.5-0.5B-Instruct', revision=sys.argv[1], allow_patterns=['*.json', '*.safetensors', '*.txt', '*.model'], max_workers=2))" $revision
 ```
 
-模型缓存默认在 `%USERPROFILE%\.cache\huggingface`，**不要**提交进仓库；四人只下载一份互相拷也行
-（把 `HF_HOME` 指到同一个目录即可）。
+官方站超时时，可在同一窗口设置 `$env:HF_ENDPOINT = 'https://hf-mirror.com'`，再执行同一条下载命令。下载约 1 GB，重试时可复用缓存。模型缓存默认在 `%USERPROFILE%\.cache\huggingface`，权重和缓存保留在本机。下载成功后，后续评测使用 `$env:HF_HUB_OFFLINE = '1'`。
 
 ### 3.5 硬件与时间预算（预估，以 Day 1 实测为准）
 
@@ -133,6 +132,8 @@ python -c "from huggingface_hub import snapshot_download; snapshot_download('Qwe
 ---
 
 ## 4. 数据准备
+
+正式实验直接使用仓库内的两份冻结数据。下方抽样命令用于复核数据生成过程，日常评测跳到本节末尾核对 MD5。
 
 ```powershell
 # 走 HuggingFace（默认；国内先设 $env:HF_ENDPOINT='https://hf-mirror.com'）
@@ -159,8 +160,10 @@ python src/prepare_data.py --source local --raw-dir data/raw/ceval
 **核对全组题目一致**：
 
 ```powershell
-(Get-FileHash data/ceval_subset_200.json -Algorithm MD5).Hash
+Get-FileHash data/ceval_subset_200.json,data/ceval_fewshot_pool.json -Algorithm MD5
 ```
+
+评测集 MD5 为 `496fefb60ec2610b6ff15115320b823d`，少样本池 MD5 为 `e7fec2189bf35cd50018ef8e824a85e0`。
 
 ---
 
@@ -169,29 +172,37 @@ python src/prepare_data.py --source local --raw-dir data/raw/ceval
 ### 5.1 自检（不加载模型、不联网，30 秒）
 
 ```powershell
-python tests/test_extract.py     # 答案抽取器 18 条边界用例
-python tests/test_pipeline.py    # 用合成数据跑通"抽样 → 自检 → 模板拼接"
-python src/run_eval.py --config configs/base.json --dry-run   # 打印第 1 题完整输入
+$env:PYTHONUTF8 = '1'
+& $python tests/test_extract.py
+& $python tests/test_pipeline.py
+& $python tests/test_metrics.py
+& $python src/run_eval.py --config configs/base.json --dry-run
 ```
 
-前两条不需要模型和数据，装完 Python 就能跑，适合在装环境的空档先确认代码没问题。
+前三项自检只需 Python。`--dry-run` 读取冻结数据并打印首题提示词，核对题干、四个选项和作答提示。
 
 ### 5.2 5 题试跑（Day 1 必做）
 
+以成员 D 为例，将 `$member` 改为自己的成员字母。先把运行配置中的模型版本和 §3.4 的下载版本对齐。下面的命令生成固定版本的 CPU 基线配置。
+
 ```powershell
-python src/run_eval.py --config configs/base.json --limit 5 --exp_id try_base_A
+$member = 'D'
+$env:HF_HUB_OFFLINE = '1'
+$config = Join-Path '.cache' "base_$member.json"
+& $python -c "import json, sys; from pathlib import Path; p=Path(sys.argv[1]); p.parent.mkdir(exist_ok=True); c=json.loads(Path('configs/base.json').read_text(encoding='utf-8')); c.update(device='cpu', model_revision=sys.argv[2]); p.write_text(json.dumps(c, ensure_ascii=False, indent=2), encoding='utf-8')" $config $revision
+& $python src/run_eval.py --config $config --limit 5 --exp_id "try_base_$member"
 ```
 
-看三件事：单题耗时、输出长度、有没有大面积截断。若单题 > 5 s，把 `max_new_tokens` 降到 12
-并**全组同步**（写进 `docs/数据集说明.md` 的变更记录）。
+确认生成了 5 条逐题日志和一份 `summary.json`。检查单题耗时、输出长度与截断情况，正式基线按统一配置保留 `max_new_tokens=16`。
 
 ### 5.3 200 题基线
 
 ```powershell
-python src/run_eval.py --config configs/base.json --exp_id exp00_base_A --note "自己的设备名"
+git status --short
+& $python src/run_eval.py --config $config --exp_id "exp00_base_$member" --note '替换为实际 CPU/GPU 型号、内存、线程设置与精度'
 ```
 
-`--exp_id` 必须带成员后缀（`_A/_B/_C/_D`），因为**每人的基线只和自己的改进比**。
+正式实验确认逐题 JSONL 恰好 200 行，`summary.json` 的 `n_samples` 为 200，并保留运行时 Git commit、设备和版本。每位成员用自己的同机基线做后续对照。
 
 ---
 
@@ -208,6 +219,33 @@ python src/run_eval.py --config configs/base.json --exp_id exp00_base_A --note "
 | `exp06_ablation` | D | `feat/final` | 去掉一个模块 | `--config configs/ablation.json` |
 
 `configs/final.json` 目前是占位：Day 2 晚确定组合后再改，改完在 `docs/实验记录总表.md` 里写明组合内容。
+
+### 6.1 D 的批处理对照和提示词复现
+
+在项目根目录使用 §3 的虚拟环境和 §5.2 生成的 `.cache/base_D.json`。下列命令使用离线模式。沿用 D 的项目内缓存时，将 `$env:HF_HOME` 设为项目下的 `.cache\huggingface`。按 §3.4 的默认位置下载过模型时，继续用该默认缓存。
+
+```powershell
+$python = '.\.venv\Scripts\python.exe'
+$env:PYTHONUTF8 = '1'
+$env:HF_HUB_OFFLINE = '1'
+$config = '.cache/base_D.json'
+& $python src/run_eval.py --config $config --batch_size 4 --limit 5 --exp_id try_batch_D
+& $python src/run_eval.py --config $config --batch_size 4 --exp_id exp04_batch4_D
+& $python src/run_eval.py --config $config --batch_size 8 --exp_id exp04_batch8_D
+```
+
+批处理对照只调整批大小。正式对照采用 `total_elapsed_s` 计算加速比，按学科和题号匹配逐题输出。
+
+复现 A 的 `strict_fmt` 时，使用 `configs/prompt.json` 的提示词和解码设置。以下命令生成 D 的本地配置，将设备设为 CPU，并从 D 的基线继承已缓存的模型版本。
+
+```powershell
+$promptConfig = '.cache/prompt_A_repro_D.json'
+& $python -c "import json; from pathlib import Path; cfg=json.loads(Path('configs/prompt.json').read_text(encoding='utf-8')); base=json.loads(Path('.cache/base_D.json').read_text(encoding='utf-8')); cfg.update(device='cpu', model_revision=base['model_revision'], owner='D'); Path('.cache/prompt_A_repro_D.json').write_text(json.dumps(cfg, indent=2), encoding='utf-8')"
+& $python src/run_eval.py --config $promptConfig --limit 5 --exp_id try_prompt_A_repro_D
+& $python src/run_eval.py --config $promptConfig --exp_id exp01_prompt_A_repro_D
+```
+
+实验生成的 `summary.json` 和逐题 `.jsonl` 保存在 `logs/<exp_id>/`。已有同名日志时使用新的实验编号。D 的本机复现结果和从零验证状态见 [交叉复现记录](docs/交叉复现记录.md)。
 
 ---
 
@@ -307,7 +345,7 @@ git clone https://github.com/<你的账号>/ceval-slm.git
 
 - [ ] 干净环境按 §3 装完依赖，`python -c "import torch"` 通过
 - [ ] `python tests/test_extract.py` 全绿
-- [ ] `python src/prepare_data.py --source hf` 产出的子集 md5 与组内一致
+- [ ] 仓库内两份冻结数据的 MD5 与 §4 一致
 - [ ] `--limit 5` 试跑能跑通，5 条 JSONL 字段齐全
 - [ ] `--dry-run` 打印的输入里没有泄露答案
 - [ ] `logs/` 里能查到 commit、环境版本、子集 md5
@@ -322,8 +360,7 @@ git clone https://github.com/<你的账号>/ceval-slm.git
 
 **内存不足**：0.5B 模型 fp32 约 2 GB 内存 + 推理开销；降到 `batch_size=1`，或关掉其他程序。
 
-**截断率高（>20%）**：先看 `raw_output` 是不是模型在解释；把 `max_new_tokens` 提到 16~24 并全组同步，
-截断的题**照常计错**，不单独重跑。
+**截断率高（>20%）**：查看 `raw_output` 并记录截断比例。截断题仍按同一解析规则评分，正式对照保持统一的 token 上限。
 
 **四个人基线差很多**：正常。精度、内存带宽、是否用显卡都不同；每人只和自己的改进比。
 
