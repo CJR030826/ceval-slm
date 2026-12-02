@@ -1,0 +1,97 @@
+{
+  "n_samples": 200,
+  "accuracy": 0.21,
+  "correct": 42,
+  "format_valid_rate": 0.58,
+  "truncation_rate": 0.825,
+  "total_elapsed_s": 380.81,
+  "avg_elapsed_s": 1.904,
+  "avg_elapsed_ms": 1904.0,
+  "total_n_calls": 600,
+  "avg_n_calls": 3.0,
+  "avg_output_tokens": 37.0,
+  "per_subject": {
+    "accountant": {
+      "n": 40,
+      "correct": 7,
+      "format_valid": 29,
+      "accuracy": 0.175,
+      "format_valid_rate": 0.725
+    },
+    "civil_servant": {
+      "n": 40,
+      "correct": 5,
+      "format_valid": 17,
+      "accuracy": 0.125,
+      "format_valid_rate": 0.425
+    },
+    "college_economics": {
+      "n": 40,
+      "correct": 11,
+      "format_valid": 22,
+      "accuracy": 0.275,
+      "format_valid_rate": 0.55
+    },
+    "physician": {
+      "n": 40,
+      "correct": 9,
+      "format_valid": 21,
+      "accuracy": 0.225,
+      "format_valid_rate": 0.525
+    },
+    "urban_and_rural_planner": {
+      "n": 40,
+      "correct": 10,
+      "format_valid": 27,
+      "accuracy": 0.25,
+      "format_valid_rate": 0.675
+    }
+  },
+  "total_generate_api_calls": 600,
+  "exp_id": "exp03_voting_C_v2",
+  "owner": "C",
+  "model": "Qwen/Qwen2.5-0.5B-Instruct",
+  "model_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "model_resolved_revision": "7ae557604adf67be50417f59c2c2f167def9a775",
+  "generation_eos_token_id": [
+    151645,
+    151643
+  ],
+  "template": "base",
+  "template_sha1": "ac37ddeb8367",
+  "fewshot_k": 0,
+  "generations_per_question": 3,
+  "do_sample": true,
+  "temperature": 0.7,
+  "top_p": 0.9,
+  "max_new_tokens": 16,
+  "batch_size": 1,
+  "seed": 42,
+  "limit": null,
+  "subset": "ceval_subset_200.json",
+  "subset_md5": "496fefb60ec2610b6ff15115320b823d",
+  "subset_subjects": [
+    "college_economics",
+    "accountant",
+    "physician",
+    "civil_servant",
+    "urban_and_rural_planner"
+  ],
+  "git_commit": "e9884ad",
+  "config_path": "H:\\Files\\C-Eval\\ceval-slm\\configs\\vote_C_rerun.json",
+  "note": "成员C；RTX3060Laptop 6GB；cuda float32；新版框架3次采样投票",
+  "started_at": "2026-12-01T23:08:33+08:00",
+  "finished_at": "2026-12-01T23:14:55+08:00",
+  "wall_clock_s": 381.932,
+  "env": {
+    "python": "3.10.22",
+    "torch": "2.5.1+cu124",
+    "transformers": "4.57.6",
+    "device": "cuda",
+    "platform": "Windows-10-10.0.26300-SP0",
+    "dtype": "float32",
+    "dtype_requested": "float32",
+    "torch_num_threads": 14,
+    "torch_num_interop_threads": 14
+  }
+}
