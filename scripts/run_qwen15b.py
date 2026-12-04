@@ -32,9 +32,26 @@ IMPROVEMENTS = {
     "C": {"n_samples": 3, "do_sample": True},
     "D": {"batch_size": 8},
 }
+DEFAULT_QUESTIONS = 400
+DATASETS = {
+    200: {
+        "subset": "data/ceval_subset_200.json",
+        "fewshot_pool": "data/ceval_fewshot_pool.json",
+        "log_dir": "logs/1.5b",
+        "smoke_log_dir": ".cache/qwen15b-smoke",
+    },
+    400: {
+        "subset": "data/ceval_subset_400.json",
+        "fewshot_pool": "data/ceval_fewshot_pool_400.json",
+        "log_dir": "logs/1.5b-400",
+        "smoke_log_dir": ".cache/qwen15b-smoke-400",
+    },
+}
+MANIFEST_400 = "data/subset_manifest_400.json"
 
 
-def plan(member, task, device=None, suffix=None):
+def plan(member, task, device=None, suffix=None, questions=DEFAULT_QUESTIONS):
+    dataset = DATASETS[questions]
     if task == "final" and member != "D":
         raise ValueError("最终方案任务只分配给 D")
     target = REPRO_TARGET[member] if task == "repro" else member
@@ -45,8 +62,7 @@ def plan(member, task, device=None, suffix=None):
         "n_samples": 1, "do_sample": False, "temperature": 0.7, "top_p": 0.9,
         "max_new_tokens": 16, "batch_size": 1, "seed": 42, "limit": None,
         "device": device, "dtype": "float16" if device == "cuda" else "float32",
-        "subset": "data/ceval_subset_200.json", "fewshot_pool": "data/ceval_fewshot_pool.json",
-        "log_dir": "logs/1.5b",
+        **{key: dataset[key] for key in ("subset", "fewshot_pool", "log_dir")},
     }
     if task == "final":
         reference = dict(cfg, template="fewshot", fewshot_k=2)
@@ -59,10 +75,41 @@ def plan(member, task, device=None, suffix=None):
     return [dict(settings, exp_id=f"qwen15b_{name}{tail}") for name, settings in jobs]
 
 
-def check_dataset():
-    for name, expected in MD5S.items():
+def check_dataset(questions=DEFAULT_QUESTIONS):
+    dataset = DATASETS[questions]
+    if questions == 200:
+        hashes = MD5S
+    else:
+        manifest = json.loads((ROOT / MANIFEST_400).read_text(encoding="utf-8"))
+        files = manifest.get("files") if isinstance(manifest, dict) else None
+        hashes = {}
+        for name in (dataset["subset"], dataset["fewshot_pool"]):
+            basename = Path(name).name
+            entry = files.get(basename) if isinstance(files, dict) else None
+            expected = entry.get("md5") if isinstance(entry, dict) else None
+            if not isinstance(expected, str) or not re.fullmatch(r"[0-9a-fA-F]{32}", expected):
+                raise ValueError(f"{MANIFEST_400} 缺少有效的数据指纹：{basename}")
+            hashes[name] = expected.lower()
+    for name, expected in hashes.items():
         if hashlib.md5((ROOT / name).read_bytes()).hexdigest() != expected:
             raise ValueError(f"数据指纹不符：{name}")
+    items, _ = load_subset(ROOT / dataset["subset"], None)
+    if len(items) != questions:
+        raise ValueError(f"{dataset['subset']} 应有 {questions} 题，实际 {len(items)} 题")
+    return hashes
+
+
+def dataset_questions(cfg):
+    for questions, dataset in DATASETS.items():
+        if cfg["subset"] == dataset["subset"] and cfg["fewshot_pool"] == dataset["fewshot_pool"]:
+            return questions
+    raise ValueError("评测集与少样本池必须来自同一份冻结数据")
+
+
+def run_limit(count, questions):
+    if not 1 <= count <= questions:
+        raise ValueError(f"运行题数必须在 1–{questions} 之间，实际为 {count}")
+    return None if count == questions else count
 
 
 def check_model_cache():
@@ -94,26 +141,29 @@ def prepare_model():
 
 
 def verify_run(cfg, count):
+    questions = dataset_questions(cfg)
+    limit = run_limit(count, questions)
+    hashes = check_dataset(questions)
     exp = cfg["exp_id"]
     directory = ROOT / cfg["log_dir"] / exp
     if (directory / "failure.json").exists():
         raise ValueError(f"{exp} 有失败记录，不是完整结果")
     s = json.loads((directory / "summary.json").read_text(encoding="utf-8"))
     rows = [json.loads(line) for line in (directory / f"{exp}.jsonl").read_text(encoding="utf-8").splitlines()]
-    items, _ = load_subset(ROOT / cfg["subset"], count if count != 200 else None)
+    items, _ = load_subset(ROOT / cfg["subset"], limit)
     if len(rows) != len(items) or len(rows) != count:
         raise ValueError(f"{exp} 记录题数与计划不一致")
     expected = {k: cfg[k] for k in ("exp_id", "owner", "model", "model_revision", "answer_parser", "template",
                 "fewshot_k", "do_sample", "temperature", "top_p", "batch_size", "max_new_tokens", "seed")}
     expected.update(model_resolved_revision=REVISION, generations_per_question=cfg["n_samples"],
-                    subset_md5=MD5S[cfg["subset"]], limit=None if count == 200 else count,
+                    subset=Path(cfg["subset"]).name, subset_md5=hashes[cfg["subset"]], limit=limit,
                     template_sha1=template_signature(cfg["template"]))
     for key, value in expected.items():
-        if s.get(key) != value:
+        if key not in s or s[key] != value:
             raise ValueError(f"{exp} 的 {key} 与计划不符")
-    if count == 200:
+    if limit is None:
         recorded = json.loads((directory / "run_config.json").read_text(encoding="utf-8"))
-        if recorded != cfg:
+        if recorded != dict(cfg, limit=limit):
             raise ValueError(f"{exp} 的归档配置与计划不符")
     if s["env"]["device"].split(":")[0] != cfg["device"] or s["env"]["dtype"] != cfg["dtype"]:
         raise ValueError(f"{exp} 的实际设备或精度与计划不符")
@@ -151,7 +201,7 @@ def verify_run(cfg, count):
 
 def verify_pair(jobs, count, commit=None):
     (a, ar), (b, br) = [verify_run(cfg, count) for cfg in jobs]
-    for key in ("git_commit", "env", "generation_eos_token_id"):
+    for key in ("git_commit", "env", "generation_eos_token_id", "subset_md5"):
         if a[key] != b[key]:
             raise ValueError(f"两组 {key} 不一致，不能作为同机受控对照")
     if commit is not None and any(git("rev-parse", s["git_commit"]) != commit for s in (a, b)):
@@ -168,13 +218,18 @@ def verify_pair(jobs, count, commit=None):
     if b["total_elapsed_s"] > 0:
         print(f"生成耗时倍率（第一组 / 第二组）：{a['total_elapsed_s'] / b['total_elapsed_s']:.3f}")
     print(f"核验通过，运行提交 {a['git_commit']}；本脚本未提交或上传日志。")
-    if count == 200:
+    if run_limit(count, dataset_questions(jobs[0])) is None:
         print("请人工检查后执行：git add " + " ".join(f"{cfg['log_dir']}/{cfg['exp_id']}" for cfg in jobs))
     else:
         print("试跑日志仅留在 .cache；确认结果后使用相同参数执行 run。")
 
 
 def execute(jobs, count, note):
+    questions = dataset_questions(jobs[0])
+    if any(dataset_questions(cfg) != questions for cfg in jobs[1:]):
+        raise ValueError("两组实验必须使用相同的冻结数据")
+    limit = run_limit(count, questions)
+    check_dataset(questions)
     commit = git("rev-parse", "HEAD")
     if git("status", "--porcelain", "--untracked-files=normal"):
         raise ValueError("开跑前工作区须干净。请先保存或提交自己的改动及已有日志。")
@@ -188,19 +243,21 @@ def execute(jobs, count, note):
     if result.returncode:
         raise ValueError("Python 依赖或 CUDA 检查失败。请先准备自己的环境。")
     check_model_cache()
-    config_dir = ROOT / ".cache" / "qwen15b-configs"
+    config_dir = ROOT / ".cache" / ("qwen15b-configs" if questions == 200 else f"qwen15b-configs-{questions}")
     config_dir.mkdir(parents=True, exist_ok=True)
     for cfg in jobs:
         if git("rev-parse", "HEAD") != commit or git("status", "--porcelain", "--untracked-files=no"):
             raise ValueError("运行期间提交或受版本控制的文件发生变化")
+        cfg = dict(cfg, limit=limit)
         path = config_dir / f"{cfg['exp_id']}.json"
         path.write_text(json.dumps(cfg, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
         cmd = [sys.executable, "-X", "utf8", "src/run_eval.py", "--config", str(path), "--note", note]
-        if count != 200:
-            cmd += ["--limit", str(count)]
+        if limit is not None:
+            # run_eval 使用 CLI 的 --limit 截取题目并记录到汇总。
+            cmd += ["--limit", str(limit)]
         print(f"开始 {cfg['exp_id']}（{count} 题）", flush=True)
         subprocess.run(cmd, cwd=ROOT, env=env, check=True)
-        if count == 200:
+        if limit is None:
             archive = ROOT / cfg["log_dir"] / cfg["exp_id"] / "run_config.json"
             with archive.open("x", encoding="utf-8", newline="\n") as file:
                 json.dump(cfg, file, ensure_ascii=False, indent=2)
@@ -215,6 +272,8 @@ def main():
     parser.add_argument("stage", choices=("prepare", "plan", "smoke", "run", "verify"))
     parser.add_argument("--member", choices=tuple(IMPROVEMENTS), help="除 prepare 外均需指定成员")
     parser.add_argument("--task", choices=("core", "final", "repro"), default="core")
+    parser.add_argument("--questions", type=int, choices=tuple(DATASETS), default=DEFAULT_QUESTIONS,
+                        help="冻结题集大小，默认 400；历史实验使用 200")
     parser.add_argument("--device", choices=("cpu", "cuda"), help="CPU FP32 / CUDA FP16；同一对照统一")
     parser.add_argument("--suffix", help="新一轮编号，如 v2；不会覆盖旧日志")
     parser.add_argument("--note", default="", help="设备型号、内存或显存及运行备注")
@@ -227,18 +286,18 @@ def main():
         if args.stage == "prepare":
             prepare_model()
             return
-        jobs = plan(args.member, args.task, args.device, args.suffix)
+        jobs = plan(args.member, args.task, args.device, args.suffix, questions=args.questions)
         if args.stage == "plan":
             print(json.dumps(jobs, ensure_ascii=False, indent=2))
             return
-        check_dataset()
         if args.stage == "verify":
-            verify_pair(jobs, 200)
+            verify_pair(jobs, args.questions)
             return
         smoke = args.stage == "smoke"
         if smoke:
-            jobs = [dict(cfg, exp_id="try_" + cfg["exp_id"], log_dir=".cache/qwen15b-smoke") for cfg in jobs]
-        execute(jobs, 5 if smoke else 200, args.note)
+            smoke_log_dir = DATASETS[args.questions]["smoke_log_dir"]
+            jobs = [dict(cfg, exp_id="try_" + cfg["exp_id"], log_dir=smoke_log_dir) for cfg in jobs]
+        execute(jobs, 5 if smoke else args.questions, args.note)
     except (OSError, ValueError, KeyError, subprocess.CalledProcessError) as exc:
         parser.exit(1, f"执行失败：{exc}。已有日志保留，请检查后再操作。\n")
 

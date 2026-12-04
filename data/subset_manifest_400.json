@@ -1,0 +1,101 @@
+{
+  "dataset": "ceval/ceval-exam",
+  "seed": 42,
+  "extension_revision": "617524a00b307ff6f9933702f724131fe12ca7ce",
+  "base_files_md5": {
+    "ceval_subset_200.json": "496fefb60ec2610b6ff15115320b823d",
+    "ceval_fewshot_pool.json": "e7fec2189bf35cd50018ef8e824a85e0"
+  },
+  "added_subjects": {
+    "art_studies": {
+      "val_available": 33,
+      "dev_available": 5,
+      "sampled": 24
+    },
+    "chinese_language_and_literature": {
+      "val_available": 23,
+      "dev_available": 5,
+      "sampled": 22
+    },
+    "education_science": {
+      "val_available": 29,
+      "dev_available": 5,
+      "sampled": 24
+    },
+    "high_school_history": {
+      "val_available": 20,
+      "dev_available": 5,
+      "sampled": 20
+    },
+    "law": {
+      "val_available": 24,
+      "dev_available": 5,
+      "sampled": 22
+    },
+    "legal_professional": {
+      "val_available": 23,
+      "dev_available": 5,
+      "sampled": 22
+    },
+    "mao_zedong_thought": {
+      "val_available": 24,
+      "dev_available": 5,
+      "sampled": 22
+    },
+    "middle_school_history": {
+      "val_available": 22,
+      "dev_available": 5,
+      "sampled": 22
+    },
+    "modern_chinese_history": {
+      "val_available": 23,
+      "dev_available": 5,
+      "sampled": 22
+    }
+  },
+  "subject_counts": {
+    "accountant": 40,
+    "civil_servant": 40,
+    "college_economics": 40,
+    "physician": 40,
+    "urban_and_rural_planner": 40,
+    "art_studies": 24,
+    "chinese_language_and_literature": 22,
+    "education_science": 24,
+    "high_school_history": 20,
+    "law": 22,
+    "legal_professional": 22,
+    "mao_zedong_thought": 22,
+    "middle_school_history": 22,
+    "modern_chinese_history": 22
+  },
+  "selection": "Preserve all frozen rows. For each new subject independently sample sorted val IDs with random.Random(42), and take the first three sorted dev IDs.",
+  "duplicate_option_groups": [
+    [
+      {
+        "subject": "college_economics",
+        "qid": 5,
+        "answer": "D"
+      },
+      {
+        "subject": "college_economics",
+        "qid": 54,
+        "answer": "C"
+      }
+    ]
+  ],
+  "files": {
+    "ceval_subset_400.json": {
+      "md5": "e9ea687ab11fe5954349f1c3a05c4f87",
+      "sha256": "3990d89d24334ba71a2686badb327b1ca01a4d2310167ffb21d3371f52a18912",
+      "bytes": 195569,
+      "n_items": 400
+    },
+    "ceval_fewshot_pool_400.json": {
+      "md5": "97690e1e5385b4ab532a21dd76057346",
+      "sha256": "8b35d67f3e314501eb59af03215ea44297587baf4436abf92ad7ee3ad6769ae2",
+      "bytes": 21526,
+      "n_items": 42
+    }
+  }
+}

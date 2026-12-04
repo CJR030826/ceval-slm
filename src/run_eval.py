@@ -476,7 +476,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "limit": args.limit,
             "subset": subset_path.name,
             "subset_md5": _file_md5(subset_path),
-            "subset_subjects": subset_meta.get("subjects"),
+            "subset_subjects": subset_meta.get("subjects") or sorted({item["subject"] for item in items}),
             "git_commit": git_commit,
             "config_path": cfg.get("_config_path"),
             "note": args.note,

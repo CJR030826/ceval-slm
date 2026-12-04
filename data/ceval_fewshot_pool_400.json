@@ -1,0 +1,599 @@
+{
+  "meta": {
+    "dataset": "ceval/ceval-exam",
+    "seed": 42,
+    "extension_revision": "617524a00b307ff6f9933702f724131fe12ca7ce",
+    "split": "dev",
+    "fewshot_per_subject": 3
+  },
+  "items": [
+    {
+      "subject": "accountant",
+      "qid": 0,
+      "question": "甲公司是国内一家上市公司。甲公司对其各子公司实行全面预算管理，并通常使用增量预算方式进行战略控制，子公司预算需要经甲公司预算管理委员会批准后执行。2015年10月，甲公司投资了一个新的项目乙(子公司)。2015年11月，甲公司启动2016年度预算编制工作，此时甲公司应要求乙公司编制____。",
+      "options": {
+        "A": "增量预算",
+        "B": "零基预算",
+        "C": "固定预算",
+        "D": "弹性预算"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "accountant",
+      "qid": 1,
+      "question": "债务人转让全部合同义务的，下列说法不正确的是____。",
+      "options": {
+        "A": "须债权人同意方可进行",
+        "B": "新债务人可主张原债务人对债权人的抗辩",
+        "C": "债务人转移债务的，原债务人对债权人享有债权的，新债务人可以向债权人主张抵销",
+        "D": "非专属于原债务人自身的从债务，一并转让给新债务人"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "accountant",
+      "qid": 2,
+      "question": "某公司2012年以150万元的价格进口了1台仪器；2014年6月因出现故障运往日本修理(出境时已向海关报明)，2014年10月，按海关规定的期限复运进境。此时，该仪器的国际市场价格为200万元。若经海关审定的修理费和料件费为40万元，运费为1.5万元，保险费用为2.8万元，进口关税税率为6%。该仪器复运进境时，应缴纳的进口关税为____万元。",
+      "options": {
+        "A": "9",
+        "B": "3",
+        "C": "2.4",
+        "D": "12"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "art_studies",
+      "qid": 0,
+      "question": "王利发是老舍戏剧作品____中的主人公。",
+      "options": {
+        "A": "《茶馆》",
+        "B": "《龙须沟》",
+        "C": "《方珍珠》",
+        "D": "《女店员》"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "art_studies",
+      "qid": 1,
+      "question": "《等待戈多》的作者是____。",
+      "options": {
+        "A": "加缪",
+        "B": "贝克特",
+        "C": "阿尔比",
+        "D": "尤奈斯库"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "art_studies",
+      "qid": 2,
+      "question": "____创作了舞蹈《马赛曲》等作品，被现代舞蹈家们奉为精神领袖，誉为“现代舞之母”。",
+      "options": {
+        "A": "露丝·圣丹尼丝",
+        "B": "安娜·巴普洛娃",
+        "C": "玛莎·格雷姆",
+        "D": "依莎多拉·邓肯"
+      },
+      "answer": "D",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "chinese_language_and_literature",
+      "qid": 0,
+      "question": "“闯关东”中的“关东”指____。",
+      "options": {
+        "A": "东北",
+        "B": "西北",
+        "C": "华北",
+        "D": "塞外"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "chinese_language_and_literature",
+      "qid": 1,
+      "question": "八股文是____。",
+      "options": {
+        "A": "八种文体",
+        "B": "一种程式化的文章样式",
+        "C": "八种修辞方式",
+        "D": "由八个部分构成的文章"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "chinese_language_and_literature",
+      "qid": 2,
+      "question": "清末被誉为“诗界革命”一面旗帜的是____。",
+      "options": {
+        "A": "王国维",
+        "B": "梁启超",
+        "C": "谭嗣同",
+        "D": "黄遵宪"
+      },
+      "answer": "D",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "civil_servant",
+      "qid": 0,
+      "question": "透过车轮卷起的黄土，却见山野人秋，庄稼割过，静谧中含着一些寂静，只有阳光在切割过的根茬上烁烁闪亮。____。 填入横线上最恰当的是____。",
+      "options": {
+        "A": "这是一段颠簸的行程，一路上景色苍凉雄浑，寂静中裸露着贫瘠",
+        "B": "也许是久旱的缘故，这边的溪流也变成了涓涓细流，在盘踞的石缝间流动",
+        "C": "同绿色的南方相比，这里是荒凉的，乃至荒蛮",
+        "D": "偶见人迹，大都是荒村野店。时而会有一座小小的孤庙一闪而过"
+      },
+      "answer": "D",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "civil_servant",
+      "qid": 1,
+      "question": "据说，在东南沿海一带，渔民在捕到螃蟹后，将螃蟹放进一个上小肚大的竹篓里面，第一只螃蟹放进去时，渔夫就用重物将口封住，当第二只、第三只放进去后，渔夫就不再盖重物了，因为，第一只即将爬出篓口的螃蟹，会被第二只、第三只螃蟹拉到篓底。如此下去，即使篓口没有盖盖子，但也没有一只蟹能够爬出去。 这个故事意在告诉我们____。",
+      "options": {
+        "A": "人多不一定好办事",
+        "B": "恶性竞争必然导致两败俱伤",
+        "C": "内讧必然内耗，团结就是力量",
+        "D": "与人方便，自己方便"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "civil_servant",
+      "qid": 2,
+      "question": "谨慎：成就____",
+      "options": {
+        "A": "温和：好感",
+        "B": "勤奋：努力",
+        "C": "轻松：普通",
+        "D": "好学：智慧"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "college_economics",
+      "qid": 0,
+      "question": "考虑以下小型开放经济的数据：Y=1000，C=700，G=150，I=250-1000r*。如果世界利率为5%，那么小型开放经济的净出口为____。",
+      "options": {
+        "A": "50",
+        "B": "-50",
+        "C": "150",
+        "D": "-150"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "college_economics",
+      "qid": 1,
+      "question": "已知一垄断企业成本函数为TC=5Q2+20Q+10，产品的需求函数为Q=140-P。利润最大化的产量为____。",
+      "options": {
+        "A": "10",
+        "B": "5",
+        "C": "3",
+        "D": "15"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "college_economics",
+      "qid": 2,
+      "question": "如果消费与实际利率负相关，则______。",
+      "options": {
+        "A": "IS曲线更平坦",
+        "B": "IS曲线更陡峭",
+        "C": "LM曲线更平坦",
+        "D": "LM曲线更陡峭"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "education_science",
+      "qid": 0,
+      "question": "根据我国心理学家冯忠良教授的学习分类，培养学生品德要通过____。",
+      "options": {
+        "A": "知识的学习",
+        "B": "技能的学习",
+        "C": "行为规范的学习",
+        "D": "态度的学习"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "education_science",
+      "qid": 1,
+      "question": "开设跨学科课程或建立跨学科专业体现了高等教育课程发展的____。",
+      "options": {
+        "A": "综合化趋势",
+        "B": "多样化趋势",
+        "C": "人文化趋势",
+        "D": "科学化趋势"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "education_science",
+      "qid": 2,
+      "question": "心智技能的特点有____。",
+      "options": {
+        "A": "物质性、外显性、简缩性",
+        "B": "观念性、内潜性、简缩性",
+        "C": "物质性、外显性、展开性",
+        "D": "观念性、内潜性、展开性"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "high_school_history",
+      "qid": 0,
+      "question": "北宋前期，统治者认为：\"富者田连阡陌，为国家守财尔\"，采取\"不抑兼并\"的土地政策。这导致北宋____",
+      "options": {
+        "A": "自然经济逐渐解体",
+        "B": "自耕农经济发展受阻",
+        "C": "重农抑商政策瓦解",
+        "D": "土地所有制发生质变"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "high_school_history",
+      "qid": 1,
+      "question": "杜鲁门称,杜鲁门主义和马歇尔计划是“一个胡桃的两半”。下列理解不正确的是____",
+      "options": {
+        "A": "都是美国遏制战略的组成部分",
+        "B": "都以经济和军事援助为主要形式",
+        "C": "都着眼于反共反苏",
+        "D": "都为了美国的政治和经济利益"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "high_school_history",
+      "qid": 2,
+      "question": "康熙皇帝任命曹雪芹的祖父曹寅主持江宁织造局的生产。根据当时的制度，该局产品____",
+      "options": {
+        "A": "全部投放市场，收入归皇室",
+        "B": "全部供皇室使用，不投放市场",
+        "C": "部分用于纳税，部分投放市场",
+        "D": "部分供皇室使用，部分投放市场"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "law",
+      "qid": 0,
+      "question": "甲路过某自行车修理店，见有一辆名牌电动自行车(价值1万元)停在门口，欲据为己有。甲见店内货架上无自行车锁，便谎称要购买，催促店主去50米之外的库房拿货。店主临走时对甲说：“我去拿锁，你帮我看一下店。”在店主进入仓库后，甲便骑走电动自行车。甲的行为构成____。",
+      "options": {
+        "A": "诈骗罪",
+        "B": "盗窃罪",
+        "C": "侵占罪",
+        "D": "职务侵占罪"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "law",
+      "qid": 1,
+      "question": "下列选项中，属于民事法律关系的是____。",
+      "options": {
+        "A": "甲男与乙女之间的恋人关系",
+        "B": "甲公司与乙公司之间的技术转让关系",
+        "C": "甲公司与其分支机构之间的业务指导关系",
+        "D": "甲教育局与乙中学之间的管理关系"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "law",
+      "qid": 2,
+      "question": "缓刑的适用对象只限于____。",
+      "options": {
+        "A": "被判处5年以下有期徒刑的犯罪分子",
+        "B": "被判处管制的犯罪分子",
+        "C": "被判处3年以下有期徒刑的犯罪分子",
+        "D": "被判处拘役、3年以下有期徒刑的犯罪分子"
+      },
+      "answer": "D",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "legal_professional",
+      "qid": 0,
+      "question": "关于假释的说法，下列哪一选项是正确的?____",
+      "options": {
+        "A": "被判处无期徒刑的罪犯，实际执行13年方可假释，假释考验期为13年",
+        "B": "死缓犯减刑为无期徒刑的，实际执行25年方可假释；减为25年有期徒刑的，实际执行20年方可假释",
+        "C": "数罪并罚为无期徒刑的罪犯，也有可能适用假释",
+        "D": "不得假释的犯罪分子必须限于暴力性犯罪"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "legal_professional",
+      "qid": 1,
+      "question": "某市甲区某企业经位于乙区的市建委批准在甲区建设一栋3层的厂房。但在施工过程中，擅自加至5层。市建委以其违法建房为由要求将整栋楼全部拆除。该企业不服向位于丙区的市政府申请复议，市政府经复议后决定责令该企业将超层部分拆除。对此，下列哪些说法正确?____",
+      "options": {
+        "A": "若该企业不服起诉的，应当向该市中级人民法院起诉",
+        "B": "若该企业不服起诉的，可以向该市乙区人民法院起诉",
+        "C": "若该企业不起诉，又不拆除超层部分的，该市建委可以申请甲区人民法院强制执行",
+        "D": "若该企业不起诉，又不拆除超层部分的，该市人民政府可以申请丙区人民法院强制执行"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "legal_professional",
+      "qid": 2,
+      "question": "关于期间的规定，下列哪一选项是正确的?____",
+      "options": {
+        "A": "拘留后公安机关应当在12小时内将被拘留人送往看守所羁押，并在拘留后24小时内通知其家属",
+        "B": "犯罪嫌疑人对检察院的酌定不起诉不服的可以在收到决定书后5日内向检察院申诉",
+        "C": "在审判过程中由于被告人逃脱而中止审理的，中止审理的期间不计入审理期间",
+        "D": "检察院应当在接到公安机关提请批准逮捕书的5日内作出决定"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "mao_zedong_thought",
+      "qid": 0,
+      "question": "中共十八届三中全会通过的《中共中央关于全面深化改革若干重大问题的决定》指出，深化政治体制改革要紧紧围绕____",
+      "options": {
+        "A": "提高科学执政、民主执政、依法执政水平进行",
+        "B": "坚持党的领导、人民当家作主、依法治国有机统一进行",
+        "C": "推进社会主义民主政治制度化、规范化、程序化进行",
+        "D": "建设社会主义法治国家进行"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "mao_zedong_thought",
+      "qid": 1,
+      "question": "中共十八届三中全会通过的《中共中央关于全面深化改革若干重大问题的决定》指出，深化社会体制改革要紧紧围绕____",
+      "options": {
+        "A": "推进基本公共服务均等化",
+        "B": "改革收入分配制度，促进共同富裕",
+        "C": "更好保障和改善民生、促进社会公平正义",
+        "D": "推进社会领域制度创新"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "mao_zedong_thought",
+      "qid": 2,
+      "question": "个体经济、私营经济都是非公有制经济，但是，个体经济在性质上不同于私营经济，因为个体经济____",
+      "options": {
+        "A": "投资规模较小",
+        "B": "经营方式单一",
+        "C": "主要依靠自己劳动和经营",
+        "D": "不是法人企业"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "middle_school_history",
+      "qid": 0,
+      "question": "《凡尔赛和约》的内容包括____。\r\n\r\n①阿尔萨斯和洛林交还法国        ②废除德国的普遍义务兵役制\r\n③承认波兰独立                  ④尊重中国主权和独立",
+      "options": {
+        "A": "①②④",
+        "B": "①②③",
+        "C": "①③④",
+        "D": "②③④"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "middle_school_history",
+      "qid": 1,
+      "question": "“一代天骄”成吉思汗建立的政权是____",
+      "options": {
+        "A": "辽",
+        "B": "金",
+        "C": "蒙古",
+        "D": "元"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "middle_school_history",
+      "qid": 2,
+      "question": "今年是联合国的成立65周年，当年决定成立这一重要国际组织的会议是____",
+      "options": {
+        "A": "雅尔塔会议",
+        "B": "开罗会议",
+        "C": "德黑兰会议",
+        "D": "波茨坦会议"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "modern_chinese_history",
+      "qid": 0,
+      "question": "1956年毛泽东发表的《论十大关系》是以毛泽东为主要代表的中国共产党人开始探索中国特色的社会主义建设道路的标志，报告概括提出了十大关系。这十大关系围绕的基本方针是____",
+      "options": {
+        "A": "要把国内外一切积极因素调动起来，为社会主义事业服务",
+        "B": "向外国学习",
+        "C": "统筹兼顾，适当安排",
+        "D": "正确处理沿海工业和内地工业的关系"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "modern_chinese_history",
+      "qid": 1,
+      "question": "19世纪60年代后，洋务派兴办洋务事业的指导思想是____",
+      "options": {
+        "A": "师夷长技以制夷",
+        "B": "中学为体，西学为用",
+        "C": "“自强”“求富”",
+        "D": "物竞天择，适者生存"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "modern_chinese_history",
+      "qid": 2,
+      "question": "标志着我国新民主主义革命阶段的基本结束和社会主义革命阶段的开始的是____",
+      "options": {
+        "A": "新文化运动",
+        "B": "中华人民共和国的成立",
+        "C": "过渡时期总路线的提出",
+        "D": "社会主义改造的基本完成"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "physician",
+      "qid": 0,
+      "question": "医学伦理学的核心问题是____",
+      "options": {
+        "A": "医务人员之间的关系",
+        "B": "医务人员与患者的关系",
+        "C": "医务人员与社会之间的关系",
+        "D": "医务人员与科学发展之间的关系"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "physician",
+      "qid": 1,
+      "question": "下列各心脏病变所产生的杂音可以传导至主动脉瓣关闭不全____",
+      "options": {
+        "A": "颈部和锁骨上窝",
+        "B": "左腋下和肩胛下区",
+        "C": "胸骨左缘和心底部",
+        "D": "胸骨左缘和心尖部"
+      },
+      "answer": "D",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "physician",
+      "qid": 2,
+      "question": "应激生理反应的神经机制主要通过以下途径调节____",
+      "options": {
+        "A": "交感神经-肾上腺髓质轴",
+        "B": "丘脑下部-垂体前叶-肾上腺皮质轴",
+        "C": "丘脑下部-垂体后叶轴",
+        "D": "丘脑下部-垂体前叶-甲状腺轴"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 2
+    },
+    {
+      "subject": "urban_and_rural_planner",
+      "qid": 0,
+      "question": "根据自然资源部《关于以“多规合一”为基础推进规划用地“多审合一、多证合一”改革的通知》，建设项目用地预审与选址意见书有效期为____年，自批准之日起计算。",
+      "options": {
+        "A": "1",
+        "B": "2",
+        "C": "3",
+        "D": "5"
+      },
+      "answer": "C",
+      "source_split": "dev",
+      "dev_order": 0
+    },
+    {
+      "subject": "urban_and_rural_planner",
+      "qid": 1,
+      "question": "对于一个完善的城镇体系，下列哪些项的表述是错误的____",
+      "options": {
+        "A": "每个城镇体系相应有一个中心城市",
+        "B": "在城镇体系中，小城镇的数量多于规模大的城市的数量",
+        "C": "城镇体系的城镇空间分布是有序的",
+        "D": "城镇体系的空间范围应与行政区划保持一致"
+      },
+      "answer": "B",
+      "source_split": "dev",
+      "dev_order": 1
+    },
+    {
+      "subject": "urban_and_rural_planner",
+      "qid": 2,
+      "question": "依据《文物保护法》，工程设计方案应当根据____经相应文物行政部门同意后，报城乡建设规划部门批准。",
+      "options": {
+        "A": "文物保护单位的级别",
+        "B": "文物保护区范围",
+        "C": "文物保护规模",
+        "D": "文物保护类别"
+      },
+      "answer": "A",
+      "source_split": "dev",
+      "dev_order": 2
+    }
+  ]
+}
