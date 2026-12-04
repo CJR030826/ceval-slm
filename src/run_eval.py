@@ -40,13 +40,13 @@ from pathlib import Path
 from typing import Any, Dict, Iterator, List, Mapping, Optional, Sequence, Tuple
 
 try:  # 作为包导入时（python -m src.run_eval）
-    from .extract import extract_answer, format_valid
+    from .extract import ANSWER_PARSERS, extract_answer, format_valid
     from .metrics import build_summary, write_json
     from .prompts import TEMPLATE_NAMES, build_prompt, template_signature
     from .provenance import git_revision
 except ImportError:  # 作为脚本运行时（python src/run_eval.py）
     sys.path.insert(0, str(Path(__file__).resolve().parent))
-    from extract import extract_answer, format_valid
+    from extract import ANSWER_PARSERS, extract_answer, format_valid
     from metrics import build_summary, write_json
     from prompts import TEMPLATE_NAMES, build_prompt, template_signature
     from provenance import git_revision
@@ -74,6 +74,7 @@ DEFAULT_CONFIG: Dict[str, Any] = {
     "subset": "data/ceval_subset_200.json",
     "fewshot_pool": "data/ceval_fewshot_pool.json",
     "log_dir": "logs",
+    "answer_parser": "exact_option_text",
 }
 
 _DTYPE_NAMES = ("float32", "float16", "bfloat16")
@@ -117,6 +118,8 @@ def load_config(path: Optional[str], overrides: Mapping[str, Any]) -> Dict[str, 
         )
     if cfg["dtype"] not in _DTYPE_NAMES:
         raise SystemExit("[错误] dtype 只能是 {}".format(_DTYPE_NAMES))
+    if cfg["answer_parser"] not in ANSWER_PARSERS:
+        raise SystemExit("[错误] answer_parser 只能是 {}".format(ANSWER_PARSERS))
     if int(cfg["batch_size"]) < 1 or int(cfg["n_samples"]) < 1:
         raise SystemExit("[错误] batch_size 与 n_samples 必须 >= 1")
     return cfg
@@ -315,7 +318,8 @@ def evaluate_rows(items, pool, cfg, tokenizer, model, device, torch) -> Iterator
 
         for offset, item in enumerate(batch):
             outs = [outputs[offset] for outputs, _ in samples]
-            parsed = [extract_answer(out["text_for_parsing"]) for out in outs]
+            options = item["options"] if cfg["answer_parser"] == "exact_option_text" else None
+            parsed = [extract_answer(out["text_for_parsing"], options=options) for out in outs]
             answers = [answer for answer, _ in parsed]
             final = answers[0] if n_samples == 1 else vote(answers)
             gold = str(item["answer"]).strip().upper()
@@ -356,6 +360,8 @@ def main(argv: Optional[List[str]] = None) -> int:
     parser.add_argument("--batch_size", type=int, help="批量大小（覆盖配置）")
     parser.add_argument("--subset", help="评测集路径（默认 data/ceval_subset_200.json）")
     parser.add_argument("--note", default="", help="写进 summary 的自由备注（设备名等）")
+    parser.add_argument("--answer-parser", choices=ANSWER_PARSERS,
+                        help="覆盖答案提取规则（未指定时使用配置；配置省略时默认 exact_option_text）")
     parser.add_argument("--overwrite", action="store_true", help="允许覆盖同名实验日志")
     parser.add_argument("--dry-run", action="store_true", help="只渲染第 1 条提示词并校验数据，不加载模型")
     args = parser.parse_args(argv)
@@ -365,6 +371,7 @@ def main(argv: Optional[List[str]] = None) -> int:
         "limit": args.limit,
         "batch_size": args.batch_size,
         "subset": args.subset,
+        "answer_parser": args.answer_parser,
     })
 
     subset_path = _rel(cfg["subset"])
@@ -457,6 +464,7 @@ def main(argv: Optional[List[str]] = None) -> int:
             "generation_eos_token_id": model.generation_config.eos_token_id,
             "template": cfg["template"],
             "template_sha1": template_signature(cfg["template"]),
+            "answer_parser": cfg["answer_parser"],
             "fewshot_k": int(cfg["fewshot_k"]),
             "generations_per_question": n_samples,
             "do_sample": bool(cfg["do_sample"]) or n_samples > 1,

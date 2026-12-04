@@ -10,7 +10,25 @@ from unittest.mock import MagicMock, Mock, patch
 
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "src"))
 
-from run_eval import DEFAULT_CONFIG, generate_samples
+from run_eval import DEFAULT_CONFIG, evaluate_rows, generate_samples, load_config
+
+
+class AnswerParserTests(unittest.TestCase):
+    def test_default_and_legacy_override(self):
+        item = {
+            "subject": "fixture", "qid": 0, "question": "Example",
+            "options": {"A": "11", "B": "22", "C": "33", "D": "44"}, "answer": "D",
+        }
+        sample = {"text_for_parsing": "D. 44", "output_tokens": 3,
+                  "prompt_tokens": 10, "truncated": False}
+        with patch("run_eval.render_chat", return_value="prompt"), \
+                patch("run_eval.generate_samples", return_value=([sample], 0.1)):
+            for overrides, expected in (({}, ("D", "option_text", True)),
+                                        ({"answer_parser": "legacy"}, (None, "none", False))):
+                with self.subTest(overrides=overrides):
+                    cfg = load_config(None, overrides)
+                    row = next(evaluate_rows([item], {}, cfg, None, None, None, None))
+                    self.assertEqual((row["extracted"], row["rule"], row["correct"]), expected)
 
 
 class GenerationTests(unittest.TestCase):

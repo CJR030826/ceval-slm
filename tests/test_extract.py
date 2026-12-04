@@ -36,6 +36,20 @@ CASES = [
 ]
 
 
+OPTION_CASES = [
+    ("D. 44", "D", "option_text"),
+    ("\nＤ．44。\n解释：计算得到结果。", "D", "option_text"),
+    ("B. 人民法院", "B", "option_text"),
+    ("C. 44", None, "none"),  # 字母和选项正文不匹配
+    ("D. 4", None, "none"),  # 截断的选项正文不作匹配
+    ("D. 44，因为计算结果如此", None, "none"),
+    ("分析如下：\nD. 44", None, "none"),
+    ("D. 44\nB. 人民法院", None, "none"),
+    ("D. 44\nB. （另一条未写完）", None, "none"),
+    ("D. 44\n答案：B", "B", "answer_tag"),
+]
+
+
 def main() -> int:
     failed = 0
     for text, expect, expect_rule in CASES:
@@ -48,7 +62,14 @@ def main() -> int:
         failed += 1
         print("[FAIL] format_valid 判定异常")
 
-    total = len(CASES) + 1
+    options = {"A": "甲", "B": "人民法院", "C": "丙", "D": "44"}
+    for text, expect, expect_rule in OPTION_CASES:
+        actual = extract_answer(text, options=options)
+        if actual != (expect, expect_rule):
+            failed += 1
+            print(f"[FAIL] {text!r}: got {actual!r}, expected {(expect, expect_rule)!r}")
+
+    total = len(CASES) + len(OPTION_CASES) + 1
     if failed:
         print("{} / {} 个用例失败".format(failed, total))
         return 1

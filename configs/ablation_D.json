@@ -17,5 +17,6 @@
   "limit": null,
   "subset": "data/ceval_subset_200.json",
   "fewshot_pool": "data/ceval_fewshot_pool.json",
-  "log_dir": "logs"
+  "log_dir": "logs",
+  "answer_parser": "legacy"
 }

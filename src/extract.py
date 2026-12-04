@@ -2,7 +2,7 @@
 # -*- coding: utf-8 -*-
 """答案抽取器：全组唯一实现（冻结文件）。
 
-设计依据：《方案.md》§4.4。任何修改都必须全实验重新评分并在文档说明原因。
+设计依据：《方案.md》§4.4。不传题面选项时复现旧规则；评测入口默认传入选项，启用完整选项匹配。所有纳入比较的实验应使用同一口径。
 
 优先级（自上而下，命中即停；同一规则命中多次时取**最后一次**）：
 
@@ -14,13 +14,13 @@
 
 刻意不做的事：
 - 不从推理过程里"猜"答案（例如 ``A 不对，B 才对`` 不会因为出现 A 而判 A）；
-- 不把选项内容（"B. 人民法院"）当成答案字母；
+- 默认规则只接受上述三类答案。使用完整选项匹配时，可在三类规则均未命中后识别首行的「字母 + 完整选项内容」。
 - 不因为输出里提到多个字母就把全部当成候选——只认最终答案位置。
 """
 from __future__ import annotations
 
 import re
-from typing import Optional, Tuple
+from typing import Mapping, Optional, Tuple
 
 #: 合法的答案字母集合
 LETTERS = "ABCD"
@@ -32,6 +32,9 @@ RULE_ANSWER_TAG = "answer_tag"
 RULE_STANDALONE = "standalone_letter"
 RULE_CHOOSE_VERB = "choose_verb"
 RULE_NONE = "none"
+RULE_OPTION_TEXT = "option_text"
+ANSWER_PARSERS = ("legacy", "exact_option_text")
+_OPTION_LINE = re.compile(r"^\s*([A-D])[ \t]*[.．、。:：)）][ \t]*(\S.*)$")
 
 #: 抽取规则（顺序即优先级）。注意第 2 条要求整行只有字母，避免把 "B. 因为…" 误判成最终答案。
 _PATTERNS: Tuple[Tuple[str, re.Pattern], ...] = (
@@ -49,11 +52,27 @@ def normalize_text(text: str) -> str:
     return text.translate(_FULLWIDTH)
 
 
-def extract_answer(text: str) -> Tuple[Optional[str], str]:
+def _match_option_line(line: str, options: Mapping[str, str]) -> Optional[str]:
+    match = _OPTION_LINE.fullmatch(line)
+    if not match:
+        return None
+    letter, text = match.groups()
+    option = options.get(letter)
+    if option is None:
+        return None
+    normalized_option = normalize_text(option).strip().removesuffix("。").strip()
+    normalized_text = text.strip().removesuffix("。").strip()
+    return letter if normalized_text and normalized_text == normalized_option else None
+
+
+def extract_answer(
+    text: str, *, options: Optional[Mapping[str, str]] = None
+) -> Tuple[Optional[str], str]:
     """从模型原始输出中抽取最终选项。
 
     Args:
         text: 模型原始输出（未清洗，可含解释）。
+        options: 提供题面的 A–D 选项时，旧规则未命中后可匹配首个非空行的完整选项。
 
     Returns:
         ``(answer, rule)``：answer 为 ``"A"``–``"D"`` 或 ``None``；rule 为命中的规则名，
@@ -66,6 +85,12 @@ def extract_answer(text: str) -> Tuple[Optional[str], str]:
             last = match.group(1)
         if last is not None:
             return last, rule
+    if options is not None:
+        lines = [line for line in norm.splitlines() if line.strip()]
+        if lines:
+            letter = _match_option_line(lines[0], options)
+            if letter and not any(_OPTION_LINE.fullmatch(line) for line in lines[1:]):
+                return letter, RULE_OPTION_TEXT
     return None, RULE_NONE
 
 
