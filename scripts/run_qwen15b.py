@@ -79,6 +79,20 @@ def check_model_cache():
             raise ValueError(f"固定模型快照的 {name} 大小异常，请检查缓存")
 
 
+def prepare_model():
+    try:
+        check_model_cache()
+    except ValueError:
+        try:
+            from huggingface_hub import snapshot_download
+        except ImportError as exc:
+            raise ValueError("缺少 huggingface_hub，请先安装项目依赖") from exc
+
+        snapshot_download(MODEL, revision=REVISION, allow_patterns=list(MODEL_FILES), max_workers=2)
+        check_model_cache()
+    print(f"模型缓存已就绪：{MODEL} @ {REVISION}")
+
+
 def verify_run(cfg, count):
     exp = cfg["exp_id"]
     directory = ROOT / cfg["log_dir"] / exp
@@ -198,16 +212,21 @@ def execute(jobs, count, note):
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument("stage", choices=("plan", "smoke", "run", "verify"))
-    parser.add_argument("--member", choices=tuple(IMPROVEMENTS), required=True)
+    parser.add_argument("stage", choices=("prepare", "plan", "smoke", "run", "verify"))
+    parser.add_argument("--member", choices=tuple(IMPROVEMENTS), help="除 prepare 外均需指定成员")
     parser.add_argument("--task", choices=("core", "final", "repro"), default="core")
     parser.add_argument("--device", choices=("cpu", "cuda"), help="CPU FP32 / CUDA FP16；同一对照统一")
     parser.add_argument("--suffix", help="新一轮编号，如 v2；不会覆盖旧日志")
     parser.add_argument("--note", default="", help="设备型号、内存或显存及运行备注")
     args = parser.parse_args()
+    if args.stage != "prepare" and args.member is None:
+        parser.error("请使用 --member 指定成员 A、B、C 或 D")
     if args.suffix and not re.fullmatch(r"[a-zA-Z0-9][a-zA-Z0-9_-]{0,31}", args.suffix):
         parser.error("--suffix 须为 1–32 个英文字母、数字、下划线或连字符，首位必须为字母或数字")
     try:
+        if args.stage == "prepare":
+            prepare_model()
+            return
         jobs = plan(args.member, args.task, args.device, args.suffix)
         if args.stage == "plan":
             print(json.dumps(jobs, ensure_ascii=False, indent=2))
